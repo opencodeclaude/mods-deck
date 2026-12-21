@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Pioneer DEH-P7600MP — Deck</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="stage">
+  <div id="deckWrap">
+    <img id="deck" src="assets/deck_crop.png?v=3" alt="Pioneer DEH-P7600MP" />
+    <div id="panel"><canvas id="screen" width="256" height="64"></canvas></div>
+    <div id="hotspots"></div>
+  </div>
+
+  <div id="binder">
+    <div id="spine"></div>
+    <div id="pages"></div>
+  </div>
+
+  <div id="disc"></div>
+  <div id="toast"></div>
+  <div id="keys" style="display:none">
+    space play/pause &nbsp; ← → skip &nbsp; 1-6 presets<br />
+    1-6 presets &nbsp; D display &nbsp; E eject &nbsp; S source &nbsp; &larr;&rarr; track &nbsp; H hints
+  </div>
+</div>
+<audio id="player"></audio>
+<script src="app.js"></script>
+  <div id="credits"><div class="roll"></div></div>
+  <div id="manual"><div class="sheet"></div></div>
+  <button id="manBtn" title="Operation manual">MANUAL</button>
+</body>
+</html>

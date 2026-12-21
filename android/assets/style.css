@@ -1,0 +1,301 @@
+:root {
+  --blue: #4fc3ff;
+  --glow: rgba(79, 195, 255, .55);
+  --ink: #0b0f14;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 0%, #1a2230 0%, #0a0d12 55%, #05070a 100%);
+  font-family: "Smallest Pixel-7", "DejaVu Sans Mono", monospace;
+  color: #cfe9ff; user-select: none; cursor: default;
+}
+#stage { position: relative; width: 100vw; height: 100vh; }
+#deckWrap { position: absolute; left: 50%; transform: translateX(-50%); top: 8px; z-index: 20; }
+#deck { position: relative; display: block; }
+#panel {
+  position: absolute; background: #02060b; overflow: hidden;
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, .9), 0 0 26px var(--glow);
+}
+#panel canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.hot {
+  cursor: pointer;
+  position: absolute; border-radius: 4px; cursor: pointer;
+  background: transparent; transition: background .12s, box-shadow .12s;
+}
+.hot:hover { background: rgba(79, 195, 255, .16); box-shadow: 0 0 10px var(--glow); }
+.hot:active { background: rgba(79, 195, 255, .3); }
+#hints .hot {
+  cursor: pointer; outline: 1px dashed rgba(79, 195, 255, .8); background: rgba(79, 195, 255, .08); }
+
+/* ---------- the CD changer: real discs, crescent stack ---------- */
+#binder {
+  z-index: 5;
+  /* top is set by layout() to just under the faceplate */
+  position: absolute; left: 0; right: 0; top: 55%; bottom: 0;
+  perspective: 1400px; overflow: hidden;
+}
+#pages { position: absolute; inset: 0; display: block; }
+
+.changer-closed {
+  position: absolute; left: 0; right: 0; top: 22px; text-align: center;
+  font-size: 10px; letter-spacing: .16em; color: #3b566c; text-transform: uppercase;
+}
+
+.changer {
+  position: absolute; left: 50%; top: calc(var(--disc, 290px) * 0.42); transform: translateX(-50%);
+  width: 0; height: 0; transform-style: preserve-3d;
+}
+
+.disc {
+  position: absolute;
+  width: var(--disc, 290px); height: var(--disc, 290px);
+  margin: calc(var(--disc, 290px) / -2) 0 0 calc(var(--disc, 290px) / -2);
+  border-radius: 50%; transform-style: preserve-3d; will-change: transform;
+  transition: transform .34s cubic-bezier(.22,.7,.28,1), filter .25s;
+  cursor: pointer; overflow: hidden;
+  background: #0b0f13;
+  filter: drop-shadow(0 26px 30px rgba(0,0,0,.85));
+}
+.disc .label {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  border-radius: 50%; object-fit: cover;
+  transform: scale(1.01);
+}
+.disc .hole {
+  position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px;
+  border-radius: 50%; background: radial-gradient(circle, #04070a 0 58%, #1c242b 64%, #0a0f13 100%);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 0 10px rgba(0,0,0,.9);
+}
+.disc .sheen {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 140deg, transparent 0deg, rgba(255,255,255,0) 20deg,
+             rgba(255,255,255,.30) 58deg, rgba(255,255,255,.02) 92deg, transparent 126deg,
+             transparent 300deg, rgba(255,255,255,.10) 330deg, transparent 360deg);
+  mix-blend-mode: screen; pointer-events: none;
+  animation: sheen 11s linear infinite;
+}
+@keyframes sheen { to { transform: rotate(360deg); } }
+@keyframes sway {
+  0%   { transform: translateX(-50%) rotate(-3.5deg); }
+  100% { transform: translateX(-50%) rotate(3.5deg); }
+}
+.disc .tag {
+  position: absolute; left: 50%; top: calc(100% - 4px); transform: translateX(-50%);
+  white-space: nowrap; text-align: center; opacity: .72; transition: opacity .2s;
+}
+.disc .tag b { display: block; font-size: 11px; color: #cdeaff; letter-spacing: .04em; text-shadow: 0 2px 5px #000; }
+.disc .tag span { display: block; font-size: 10px; color: #7fb4d4; letter-spacing: .1em; text-transform: uppercase; }
+.disc.hot {
+  cursor: pointer; opacity: 1; }
+.disc.hot .tag { opacity: 1; }
+.disc.hot .tag b { color: #eaf8ff; }
+/* the disc leaves the tray and goes up into the slot behind the faceplate */
+.disc.loading {
+  z-index: 40 !important;
+  transition: transform .72s cubic-bezier(.5,.02,.3,1), opacity .72s ease-in;
+  transform: translate(var(--dx), var(--dy)) scale(.24) rotateX(10deg) !important;
+  opacity: 0;
+}
+.slot-seam {
+  position: absolute; left: 50%; bottom: -2px; transform: translateX(-50%);
+  width: 46%; height: 3px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(120,200,255,.85), transparent);
+  box-shadow: 0 0 18px 4px rgba(80,180,255,.45);
+  animation: seam 1.1s ease-in-out infinite alternate;
+  z-index: 30;
+}
+@keyframes seam { from { opacity: .35; } to { opacity: .95; } }
+
+.arc {
+  position: absolute; left: 0; top: 0; width: 0; height: 0;
+  transform-origin: 50% -140px;
+  animation: sway 22s ease-in-out infinite alternate;
+}
+
+.changer-caption {
+  position: absolute; left: 10px; right: auto; bottom: 2px; text-align: left;
+  font-size: 13px; letter-spacing: .06em; color: #b9e2fb; z-index: 300;
+  text-shadow: 0 2px 6px #000;
+}
+.changer-caption b { color: #e9f7ff; font-weight: 600; }
+.changer-caption span { color: #6fa8c8; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin-left: 10px; }
+.changer-more {
+  position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%);
+  white-space: nowrap; font-size: 9px; letter-spacing: .12em;
+  color: #5f8aa6; cursor: pointer;
+}
+.changer-more:hover { color: #9fd8f5; }
+
+#keys {
+  position: absolute; right: 14px; top: 6px; bottom: auto; font-size: 8px; line-height: 1.7;
+  color: #33485a; text-align: right; opacity: .8;
+}
+
+/* powered down: the faceplate goes dark, like SRC/OFF on the real deck */
+#deckWrap.poweroff #panel { box-shadow: none; }
+#deckWrap.poweroff #deck { filter: brightness(.32) saturate(.4); transition: filter .5s; }
+
+/* button feedback, sitting just under the faceplate */
+.toast {
+  position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%);
+  padding: 4px 12px; border-radius: 4px; font-size: 11px; letter-spacing: .12em;
+  background: rgba(6, 14, 22, .9); color: #9fdcff; border: 1px solid rgba(79, 195, 255, .35);
+  z-index: 900; pointer-events: none; opacity: 0; transition: opacity .2s;
+}
+.toast.on { opacity: 1; }
+
+/* the changer bay: brushed dark strip under the faceplate, fills the screen */
+.bay {
+  position: absolute; left: 0; right: 0; top: 4px; bottom: 6px;
+  display: flex; align-items: center; justify-content: center; gap: 18px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.05), rgba(0,0,0,.45) 55%, rgba(0,0,0,.75)),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 2px, transparent 2px 4px),
+    #0a0e13;
+  border-top: 1px solid rgba(120,170,210,.18);
+  box-shadow: inset 0 12px 22px rgba(0,0,0,.7);
+  font-size: 11px; letter-spacing: .16em; color: #6f93ab;
+}
+.bay .bay-label { color: #3f6a86; font-size: 10px; }
+.bay .bay-disc { color: #cfe9ff; letter-spacing: .06em; font-size: 13px; }
+.bay .bay-hint { color: #4a708a; font-size: 10px; }
+
+/* ---------- jewel cases: cover-flow row ---------- */
+.cases {
+  position: absolute; left: 50%; top: 4px; bottom: 22px; width: 0;
+  transform-style: preserve-3d; perspective: 1200px;
+}
+.case {
+  position: absolute; left: 50%; top: 50%;
+  width: var(--case, 150px); height: var(--case, 150px);
+  margin: calc(var(--case, 150px) / -2) 0 0 calc(var(--case, 150px) / -2);
+  border-radius: 3px; overflow: hidden;
+  background: #0b1016;
+  box-shadow: 0 10px 22px rgba(0,0,0,.75), 0 0 0 1px rgba(255,255,255,.10) inset;
+  transition: transform .3s cubic-bezier(.2,.7,.3,1), filter .3s;
+  cursor: pointer;
+}
+.case .face {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover;
+}
+.case .spine {
+  /* the clear plastic hinge down the left edge of a jewel case */
+  position: absolute; left: 0; top: 0; bottom: 0; width: 9%;
+  background: linear-gradient(90deg, rgba(255,255,255,.30), rgba(255,255,255,.06) 55%, rgba(0,0,0,.35));
+  border-right: 1px solid rgba(255,255,255,.12);
+}
+.case .shine {
+  position: absolute; inset: 0;
+  background: linear-gradient(115deg, rgba(255,255,255,.22) 0 12%, rgba(255,255,255,.02) 18% 60%,
+              rgba(255,255,255,.10) 72%, transparent 82%);
+  pointer-events: none;
+}
+.case.on { box-shadow: 0 14px 30px rgba(0,0,0,.85), 0 0 0 1px rgba(120,200,255,.55) inset,
+                       0 0 26px rgba(79,195,255,.35); }
+.case.loading { transition: transform .45s ease, opacity .45s; opacity: 0; }
+
+/* ---------- end credits, when the deck is switched off ---------- */
+#credits {
+  position: fixed; inset: 0; display: none; z-index: 950;
+  background: radial-gradient(70% 60% at 50% 40%, rgba(10,20,30,.94), rgba(2,4,7,.99) 70%);
+  overflow: hidden; pointer-events: none;
+}
+#credits.on { display: block; }
+#credits .roll {
+  position: absolute; left: 0; right: 0; top: 100%;
+  text-align: center; color: #8fd7ff;
+  animation: rollUp 26s linear infinite;
+}
+@keyframes rollUp {
+  0%   { transform: translateY(0); }
+  100% { transform: translateY(calc(-100% - 100vh)); }
+}
+#credits .cr-h1 { font-size: clamp(16px, 3.2vh, 30px); letter-spacing: .34em; color: #dff3ff; margin: 6px 0; }
+#credits .cr-sub { font-size: clamp(9px, 1.5vh, 13px); letter-spacing: .3em; color: #4f9ec4; margin-bottom: 18px; }
+#credits .cr-line { font-size: clamp(10px, 1.7vh, 15px); letter-spacing: .18em; color: #9fd8f5; }
+#credits .cr-role { font-size: clamp(9px, 1.5vh, 13px); letter-spacing: .22em; color: #5f93b2; margin: 8px 0; }
+#credits .cr-role b { display: block; font-size: clamp(12px, 2vh, 18px); letter-spacing: .12em; color: #e6f6ff; font-weight: 600; margin-top: 2px; }
+#credits .cr-small { font-size: clamp(8px, 1.3vh, 11px); letter-spacing: .2em; color: #3f6d87; }
+#credits .cr-gap { height: clamp(10px, 2.4vh, 26px); }
+
+/* ---------- the operation manual, styled like the paper one ---------- */
+#manBtn {
+  position: fixed; right: 10px; bottom: 8px; z-index: 940;
+  padding: 3px 8px; border-radius: 3px; cursor: pointer;
+  background: rgba(8,16,24,.72); color: #7fc6ea; border: 1px solid rgba(79,195,255,.3);
+  font: 600 9px/1 "DejaVu Sans Mono", monospace; letter-spacing: .18em;
+}
+#manBtn:hover { color: #d8f4ff; border-color: rgba(79,195,255,.7); }
+#manual {
+  position: fixed; inset: 0; z-index: 960; display: none;
+  background: rgba(3,6,10,.92); padding: 2vh 3vw; overflow: auto;
+}
+#manual.on { display: block; }
+#manual .sheet {
+  max-width: 900px; margin: 0 auto; background: #f4f2ec; color: #14181c;
+  border-radius: 4px; padding: 22px 26px 34px; box-shadow: 0 20px 50px rgba(0,0,0,.7);
+  font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; line-height: 1.5;
+}
+#manual .m-title { font-size: 20px; font-weight: 700; letter-spacing: .04em; }
+#manual .m-model { font-size: 12px; letter-spacing: .22em; color: #55606a; margin-bottom: 4px; }
+#manual .m-rule { height: 3px; background: #14181c; margin: 10px 0 16px; }
+#manual h3 {
+  font-size: 12px; letter-spacing: .18em; text-transform: uppercase;
+  margin: 20px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #b9b3a6;
+}
+#manual p { margin: 5px 0; }
+#manual .kv { display: flex; gap: 10px; margin: 3px 0; }
+#manual .kv b { flex: 0 0 38%; font-weight: 700; }
+#manual .m-foot { margin-top: 22px; font-size: 10px; color: #6b6459; letter-spacing: .08em; }
+#manual .m-close {
+  position: sticky; top: 0; float: right; cursor: pointer; font-size: 11px;
+  letter-spacing: .2em; color: #55606a;
+}
+
+
+/* ---------- six-disc magazine: cartridge photo with live bays ---------- */
+.mag {
+  position: absolute; left: 8px; bottom: 22px; height: calc(100% - 28px);
+  aspect-ratio: 3 / 1; max-width: 72vw;
+}
+.mag .magbody { width: 100%; height: 100%; display: block; filter: drop-shadow(0 8px 18px rgba(0,0,0,.8)); }
+.mbay {
+  position: absolute; top: 58.3%; width: 13.4%; aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%); border-radius: 50%;
+  cursor: pointer; transition: transform .18s, filter .18s;
+}
+.mbay .discface { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; opacity: .92;
+  box-shadow: 0 0 0 1px rgba(180,200,215,.35), 0 0 12px rgba(0,0,0,.7) inset; }
+.mbay.sel .discface { opacity: 1; box-shadow: 0 0 0 2px #6fd0ff, 0 0 16px rgba(79,195,255,.55); }
+.mbay:hover { transform: translate(-50%, -50%) translateY(-4px); }
+.mbay.out { transform: translate(-50%, -240%) scale(.45); opacity: 0; transition: transform .55s cubic-bezier(.4,0,.6,1), opacity .55s; }
+.mbay.ghost { pointer-events: none; }
+.mbay.in::after {
+  content: "IN"; position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%);
+  font-size: 8px; letter-spacing: .12em; color: #cdeaff;
+}
+
+/* the graphic equalizer, sitting where the changer was */
+.eqbay {
+  position: absolute; left: 6px; right: 6px; bottom: 2px; top: 0;
+  overflow: hidden;
+}
+.eqbay img { width: 100%; height: 100%; object-fit: fill; filter: drop-shadow(0 8px 18px rgba(0,0,0,.8)); }
+.eqbay .eqnote { font-size: 10px; letter-spacing: .14em; color: #4f7794; }
+.eqbay .eqnote b { display: block; color: #8fd0ef; font-size: 11px; letter-spacing: .2em; margin-bottom: 3px; }
+
+/* floating speed and weather, in the deck's own blue, under the faceplate */
+#tel {
+  position: fixed; left: 50%; transform: translateX(-50%); top: 74%;
+  display: flex; align-items: baseline; gap: 4vw; pointer-events: none; white-space: nowrap;
+  font-family: "DejaVu Sans Mono", "Courier New", monospace;
+  font-size: 26px; letter-spacing: .18em; text-transform: uppercase;
+  color: #5fb8dd; text-shadow: 0 0 8px rgba(79,195,255,.55), 0 0 22px rgba(40,120,180,.35);
+  opacity: .92;
+}
+#tel b { font-weight: 600; color: #b7e8ff; font-size: 44px; letter-spacing: .10em;
+  text-shadow: 0 0 10px rgba(120,215,255,.75); }
+#tel .t-dot { color: #2f6f8c; font-size: 26px; }
+#tel .t-wx { color: #7fc6ea; letter-spacing: .16em; font-size: 22px; }

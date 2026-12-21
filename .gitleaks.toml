@@ -1,0 +1,25 @@
+# Custom rules: what THIS project considers sensitive.
+# Run: gitleaks dir . -v --config .gitleaks.toml
+#
+# Deliberately generic: naming any particular host here would publish the very
+# thing it is meant to catch.
+
+[[rules]]
+id = "lan-ip"
+description = "Private LAN address"
+regex = '''(^|[^0-9])(10\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}|192\.168\.[0-9]{1,3}\.[0-9]{1,3}|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]{1,3}\.[0-9]{1,3}|100\.(6[4-9]|[7-9][0-9]|1[0-2][0-9])\.[0-9]{1,3}\.[0-9]{1,3})([^0-9]|$)|/home/[a-z][a-z0-9_-]*/'''
+
+[[rules]]
+id = "tailnet-ip"
+description = "CGNAT / tailnet address"
+regex = '''\b100\.(6[4-9]|[7-9]\d|1[0-2]\d)\.\d{1,3}\.\d{1,3}\b'''
+
+[[rules]]
+id = "keystore-password"
+description = "apksigner/keytool inline password"
+regex = '''(storepass|keypass|ks-pass|key-pass)\s+pass:?\s*\S+'''
+
+[[rules]]
+id = "home-path"
+description = "Absolute home path"
+regex = '''/home/[a-z][a-z0-9_-]*/'''

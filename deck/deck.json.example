@@ -1,0 +1,33 @@
+{
+  "music_server": {
+    "url": "",
+    "user": "",
+    "password": ""
+  },
+  "presets": [
+    {
+      "name": "Preset 1",
+      "playlist": ""
+    },
+    {
+      "name": "Preset 2",
+      "playlist": ""
+    },
+    {
+      "name": "Preset 3",
+      "playlist": ""
+    },
+    {
+      "name": "Preset 4",
+      "playlist": ""
+    },
+    {
+      "name": "Preset 5",
+      "playlist": ""
+    },
+    {
+      "name": "Preset 6",
+      "playlist": ""
+    }
+  ]
+}

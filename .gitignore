@@ -1,0 +1,44 @@
+# ---- runtime config: never tracked, shipped as *.example ----
+deck.json
+web/deck.json
+deck/deck.json
+android/assets/deck.json
+*.env
+music.env
+
+# ---- build output ----
+build/
+android/build/
+*.apk
+*.idsig
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+
+# ---- Android SDK local install ----
+build-tools/
+platform-tools/
+platforms/
+cmdline-tools/
+.knownPackages
+
+# ---- OS / editor noise ----
+.DS_Store
+Thumbs.db
+*~
+*.swp
+.idea/
+.vscode/
+CMakeLists.txt.user
+
+# ---- Python ----
+__pycache__/
+*.pyc
+.venv/
+
+# ---- agent / session state: never part of the project ----
+.hermes/
+.claude/
+.superpowers/
